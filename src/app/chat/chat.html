@@ -1,0 +1,47 @@
+<div class="chat-container">
+  <div class="chat-header">
+    <div class="header-left">
+      <span class="header-avatar">🏴‍☠️</span>
+      <div>
+        <div class="title">Captain Jarvis</div>
+        <div class="subtitle">Captain of the Grand Line</div>
+      </div>
+    </div>
+    <button class="clear-btn" (click)="clearChat()" title="New voyage">🧭 New voyage</button>
+  </div>
+
+  <div class="chat-messages" #scrollBox>
+    @for (m of messages; track $index) {
+      <div class="row" [class.user-row]="m.role === 'user'">
+        <span class="avatar">{{ m.role === 'bot' ? '🏴‍☠️' : '🧑' }}</span>
+        <div class="message" [class.user]="m.role === 'user'" [class.bot]="m.role === 'bot'">
+          {{ m.text }}
+        </div>
+      </div>
+    }
+
+    @if (loading) {
+      <div class="row">
+        <span class="avatar">🏴‍☠️</span>
+        <div class="message bot typing">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="chips">
+    @for (c of chips; track c) {
+      <button class="chip" (click)="sendChip(c)" [disabled]="loading">{{ c }}</button>
+    }
+  </div>
+
+  <div class="chat-input">
+    <input
+      [(ngModel)]="userInput"
+      (keyup.enter)="send()"
+      placeholder="Speak, matey..."
+      [disabled]="loading" />
+    <button (click)="send()" [disabled]="loading || !userInput.trim()">⚓ Send</button>
+  </div>
+</div>
