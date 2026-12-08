@@ -1,16 +1,29 @@
-import { TestBed } from '@angular/core/testing';
+import { ChatService } from './chat';
 
-import { Chat } from './chat';
+describe('ChatService', () => {
+  afterEach(() => vi.restoreAllMocks());
 
-describe('Chat', () => {
-  let service: Chat;
+  it('emits response text as stream chunks', async () => {
+    const encoder = new TextEncoder();
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(encoder.encode('Ahoy '));
+        controller.enqueue(encoder.encode('matey!'));
+        controller.close();
+      }
+    });
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(body));
+    const service = new ChatService();
+    const chunks: string[] = [];
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(Chat);
-  });
+    await new Promise<void>((resolve, reject) => {
+      service.sendMessage('hello').subscribe({
+        next: (chunk) => chunks.push(chunk),
+        error: reject,
+        complete: resolve
+      });
+    });
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
+    expect(chunks).toEqual(['Ahoy ', 'matey!']);
   });
 });

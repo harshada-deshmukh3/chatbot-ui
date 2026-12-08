@@ -53,14 +53,18 @@ export class ChatComponent {
     if (!text || this.loading) return;
 
     this.messages.push({ role: 'user', text });
+    let botMessage: Message | null = null;
     this.userInput = '';
     this.loading = true;
     this.scrollToBottom();
 
     this.chatService.sendMessage(text).subscribe({
-      next: (reply) => {
-        this.messages.push({ role: 'bot', text: reply });
-        this.loading = false;
+      next: (chunk) => {
+        if (!botMessage) {
+          botMessage = { role: 'bot', text: '' };
+          this.messages.push(botMessage);
+        }
+        botMessage.text += chunk;
         this.cdr.detectChanges();
         this.scrollToBottom();
       },
@@ -70,6 +74,11 @@ export class ChatComponent {
           role: 'bot',
           text: 'Arrr! A sea storm hit our connection. Try again, matey! 🌊'
         });
+        this.loading = false;
+        this.cdr.detectChanges();
+        this.scrollToBottom();
+      },
+      complete: () => {
         this.loading = false;
         this.cdr.detectChanges();
         this.scrollToBottom();
